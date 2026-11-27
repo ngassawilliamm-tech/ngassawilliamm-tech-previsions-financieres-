@@ -24,10 +24,14 @@ export function ShareButtons({ path, text }) {
           await navigator.clipboard.writeText(url);
           setCopied(true);
           setTimeout(() => setCopied(false), 2500);
+          return;
         }
+        // Ni partage ni presse-papiers (ancien navigateur) : on passe par WhatsApp
+        whatsapp();
         return;
       }
-      await Share.share({ message, url });
+      // iPhone : le lien est passé à part (sinon il apparaît deux fois) ; Android : dans le message
+      await Share.share(Platform.OS === "ios" ? { message: text, url } : { message });
     } catch {
       // Partage annulé : rien à faire
     }

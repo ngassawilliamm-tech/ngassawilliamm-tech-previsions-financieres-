@@ -3,7 +3,7 @@
 // la liste des salons se charge ensuite depuis Supabase.
 import { useCallback, useState } from "react";
 import { View, Text } from "react-native";
-import { Link, router, useFocusEffect, Stack } from "expo-router";
+import { Link, router, useFocusEffect } from "expo-router";
 import { supabase } from "../lib/supabase";
 import { useTheme, R } from "../lib/theme";
 import { MODE_LABEL } from "../lib/constants";
@@ -59,7 +59,6 @@ export default function Landing({ kind, title, h1, eyebrow, intro, paragraphs, f
 
   return (
     <Screen>
-      <Stack.Screen options={{ title }} />
       <Seo title={title.replace(/ \| Kitoko$/, "")} />
 
       {/* Fil d'Ariane */}

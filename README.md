@@ -147,3 +147,22 @@ eas build --platform ios --profile production
 - Le **blocage automatique des doubles réservations** à partir d'horaires d'ouverture.
 - Les **photos** des réalisations des coiffeuses.
 - La **version néerlandaise** de l'app.
+
+---
+
+## Le site web (www.kitoko-afro.be)
+
+Le site est la version web de l'app, générée à l'avance pour Google, et hébergée sur **Vercel** (projet `kitoko-site`).
+
+**Mettre le site à jour** (depuis le dossier de l'app, avec le fichier `.env` présent) :
+
+```
+npm run build:web
+npx vercel dist --prod
+```
+
+Choisir le projet **kitoko-site** et répondre **non** aux autres questions.
+
+- `npm run build:web` génère le dossier `dist` : toutes les pages, les pages villes et coiffures, une page par salon (lue dans Supabase), les balises de référencement et le plan du site (`sitemap.xml`).
+- Il faut publier **le dossier `dist`** : c'est lui qui contient `vercel.json` (adresses sans `.html`). Ne pas connecter le dépôt Git à Vercel : le `.env` (clés Supabase) n'y est pas, et le site serait construit sans données.
+- Après un nouveau salon, relancer ces deux commandes pour qu'il ait sa page et entre dans le plan du site.

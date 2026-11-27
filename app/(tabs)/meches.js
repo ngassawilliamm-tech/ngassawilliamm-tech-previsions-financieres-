@@ -66,8 +66,6 @@ export default function Meches() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Seo
         title="Mèches pour tresses livrées au salon – X-pression, Kanekalon, afro kinky"
-        description="Achète tes mèches pour box braids, knotless, twists et crochet braids auprès de boutiques en Belgique, et fais-les livrer au salon avant ta séance. Bruxelles, Liège, Anvers et plus."
-        path="/meches"
       />
       <Stack.Screen options={{ headerRight: () => cart.count ? <Pressable onPress={() => router.push("/panier")} style={{ marginRight: 16 }}><Text style={{ color: t.accent, fontWeight: "800" }}>Panier · {cart.count}</Text></Pressable> : null }} />
       <FlatList contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: cart.count ? 110 : 40, width: "100%", maxWidth: 1120, alignSelf: "center" }}

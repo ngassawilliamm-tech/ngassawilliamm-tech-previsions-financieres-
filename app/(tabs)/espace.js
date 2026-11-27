@@ -172,7 +172,7 @@ export default function Espace() {
 
   if (!user) return (
     <Screen>
-      <Seo title="Mon espace" path="/espace" noindex />
+      <Seo title="Mon espace" noindex />
       <Eyebrow>Mon espace</Eyebrow>
       <Title>Connecte-toi pour suivre tes rendez-vous et tes commandes</Title>
       <Muted>Avec ton adresse e-mail et un mot de passe.</Muted>

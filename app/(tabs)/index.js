@@ -404,9 +404,16 @@ function Skeleton({ width, height, radius = 10, t, reduce, style }) {
 function StickyBar({ scrollY, t, insets, city, onCity }) {
   const opacity = scrollY.interpolate({ inputRange: [220, 300], outputRange: [0, 1], extrapolate: "clamp" });
   const translateY = scrollY.interpolate({ inputRange: [220, 300], outputRange: [-12, 0], extrapolate: "clamp" });
+  // Tant qu'elle est invisible, la barre laisse passer les appuis vers la page
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = scrollY.addListener(({ value }) => setShown((v) => (value > 240) !== v ? value > 240 : v));
+    return () => scrollY.removeListener(id);
+  }, [scrollY]);
 
   return (
     <Animated.View
+      pointerEvents={shown ? "auto" : "none"}
       style={{
         position: "absolute", top: 0, left: 0, right: 0, zIndex: 20,
         paddingTop: insets.top + 8, paddingBottom: 10, paddingHorizontal: 20,
@@ -928,9 +935,10 @@ function PortraitGallery({ t, reduce, city }) {
     const id = setInterval(() => {
       if (Date.now() < pausedUntil.current || !listRef.current) return;
       let next = Math.round(offset.current / STEP) + 1;
-      if (next >= n) {
-        // On revient au début sans que ça se voie (le 2e tour est identique au 1er)
-        listRef.current.scrollToOffset({ offset: (next - n - 1) * STEP, animated: false });
+      if (next > n) {
+        // Fin du 2e tour : on saute sans animation à la même photo du 1er tour
+        // (identique), puis on continue normalement : le retour ne se voit pas
+        listRef.current.scrollToOffset({ offset: (next - 1 - n) * STEP, animated: false });
         next = next - n;
       }
       listRef.current.scrollToOffset({ offset: next * STEP, animated: true });
@@ -1128,7 +1136,7 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Seo path="/" />
+      <Seo />
       {desktop ? null : <StickyBar scrollY={scrollY} t={t} insets={insets} city={city} onCity={() => setPickCity(true)} />}
 
       <Animated.ScrollView

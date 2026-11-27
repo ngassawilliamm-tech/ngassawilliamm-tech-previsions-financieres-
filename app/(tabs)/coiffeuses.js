@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { View, FlatList, TextInput, RefreshControl } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { supabase } from "../../lib/supabase";
@@ -19,8 +19,8 @@ export default function Coiffeuses() {
   }, []);
   // Filtres envoyés depuis l'accueil (ville, style ou recherche)
   const params = useLocalSearchParams();
-  useFocusEffect(useCallback(() => {
-    load();
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useEffect(() => {
     if (params.ville !== undefined) setCity(String(params.ville));
     if (params.style !== undefined) setStyle(String(params.style));
     if (params.q !== undefined) setQ(String(params.q));
@@ -28,7 +28,7 @@ export default function Coiffeuses() {
     if (params.ville !== undefined || params.style !== undefined || params.q !== undefined) {
       router.setParams({ ville: undefined, style: undefined, q: undefined });
     }
-  }, [load, params.ville, params.style, params.q]));
+  }, [params.ville, params.style, params.q]);
 
   const list = useMemo(() => {
     const k = q.trim().toLowerCase();
@@ -56,8 +56,6 @@ export default function Coiffeuses() {
     <>
     <Seo
       title={style ? `${style}${city ? " à " + city : " en Belgique"} – coiffeuses afro` : city ? `Coiffeuses afro et tresses à ${city}` : "Coiffeuses afro et salons de tresses en Belgique"}
-      description={`Compare et réserve les meilleures coiffeuses afro${city ? " à " + city : " de Belgique"} : box braids, knotless, cornrows, locks, twists, tissage. En salon, à domicile ou chez la coiffeuse.`}
-      path="/coiffeuses"
     />
     <FlatList style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40, width: "100%", maxWidth: 1040, alignSelf: "center" }}
       data={list} keyExtractor={(p) => p.id} ListHeaderComponent={header}

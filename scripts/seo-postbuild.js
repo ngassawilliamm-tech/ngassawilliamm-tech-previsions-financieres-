@@ -79,47 +79,7 @@ function landingJsonLd(lp) {
   }).replace(/</g, "\\u003c");
 }
 
-const indexable = [];
-let n = 0;
-for (const file of walk(dir)) {
-  const route = routeOf(file);
-  const lp = landingOf(route);
-  const page = lp ? { title: lp.title, description: lp.description } : cfg.pages[route];
-  const noindex = cfg.noindex.includes(route) || !page;
-  const title = page ? page.title : "Kitoko";
-  const desc = page ? page.description : cfg.pages["/"].description;
-  const url = cfg.siteUrl + (route === "/" ? "/" : route);
-  const img = cfg.siteUrl + cfg.image;
-  const tags = [
-    `<title>${esc(title)}</title>`,
-    `<meta name="description" content="${esc(desc)}"/>`,
-    `<meta name="keywords" content="${esc(KEYWORDS)}"/>`,
-    `<meta name="robots" content="${noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}"/>`,
-    route.includes("[") ? "" : `<link rel="canonical" href="${esc(url)}"/>`,
-    `<meta property="og:type" content="website"/>`,
-    `<meta property="og:site_name" content="Kitoko"/>`,
-    `<meta property="og:locale" content="fr_BE"/>`,
-    `<meta property="og:title" content="${esc(title)}"/>`,
-    `<meta property="og:description" content="${esc(desc)}"/>`,
-    route.includes("[") ? "" : `<meta property="og:url" content="${esc(url)}"/>`,
-    `<meta property="og:image" content="${esc(img)}"/>`,
-    `<meta property="og:image:width" content="1200"/>`,
-    `<meta property="og:image:height" content="630"/>`,
-    `<meta name="twitter:card" content="summary_large_image"/>`,
-    `<meta name="twitter:title" content="${esc(title)}"/>`,
-    `<meta name="twitter:description" content="${esc(desc)}"/>`,
-    `<meta name="twitter:image" content="${esc(img)}"/>`
-  ].filter(Boolean).join("");
-  let html = fs.readFileSync(file, "utf8");
-  html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/, "").replace(/<meta name="description"[^>]*>/, "");
-  const extra = lp ? `<script type="application/ld+json">${landingJsonLd(lp)}</script>` : "";
-  html = html.replace("<head>", "<head>" + tags + common + extra);
-  if (!noindex && !route.includes("[")) indexable.push({ route, prio: route === "/" ? "1.0" : lp ? "0.8" : "0.9" });
-  html = html.replace(/<html([^>]*)\slang="[^"]*"/, "<html$1").replace("<html", '<html lang="fr-BE"');
-  fs.writeFileSync(file, html);
-  n++;
-}
-// Plan du site : toutes les pages publiques + chaque salon (si Supabase est joignable)
+// Variables du fichier .env (clé publique Supabase), pour lire la liste des salons
 function readEnv() {
   const env = { ...process.env };
   try {
@@ -131,25 +91,132 @@ function readEnv() {
   return env;
 }
 
-async function salonRoutes() {
+// Salons et notes, lus dans Supabase (si joignable ; sinon la construction continue sans)
+async function loadSalons() {
   const env = readEnv();
   const url = env.EXPO_PUBLIC_SUPABASE_URL, key = env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return [];
+  const get = async (q) => {
+    const res = await fetch(`${url}/rest/v1/${q}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
+  };
   try {
-    const res = await fetch(`${url}/rest/v1/salons?select=id`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
-    if (!res.ok) return [];
-    return (await res.json()).map((x) => ({ route: `/salon/${x.id}`, prio: "0.7" }));
-  } catch {
+    const salons = await get("salons?select=id,name,city,area,address,phone,styles,price_from");
+    let ratings = [];
+    try { ratings = await get("salon_ratings?select=*"); } catch {}
+    const byId = Object.fromEntries(ratings.map((r) => [r.salon_id, r]));
+    return salons.filter((x) => /^[A-Za-z0-9-]+$/.test(String(x.id))).map((x) => ({ ...x, rating: byId[x.id] }));
+  } catch (e) {
+    console.warn("Référencement : salons non lus (" + e.message + "), pages de salons non générées");
     return [];
   }
 }
 
+function salonPage(sl) {
+  const where = [sl.area, sl.city].filter(Boolean).join(", ");
+  const styles = (sl.styles || []).slice(0, 5);
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "HairSalon",
+    name: sl.name,
+    url: cfg.siteUrl + "/salon/" + sl.id,
+    image: cfg.siteUrl + cfg.image,
+    address: { "@type": "PostalAddress", streetAddress: sl.address || undefined, addressLocality: sl.city || undefined, addressCountry: "BE" },
+    telephone: sl.phone || undefined,
+    priceRange: sl.price_from ? `À partir de ${sl.price_from} €` : undefined,
+    knowsAbout: styles.length ? styles : undefined
+  };
+  if (sl.rating && Number(sl.rating.n_reviews) > 0) {
+    data.aggregateRating = { "@type": "AggregateRating", ratingValue: Number(sl.rating.avg_stars), reviewCount: Number(sl.rating.n_reviews), bestRating: 5 };
+  }
+  return {
+    title: `${sl.name} – coiffeuse afro${sl.city ? " à " + sl.city : ""} | Kitoko`,
+    description: `${sl.name}${where ? " (" + where + ")" : ""} : ${styles.length ? styles.join(", ") : "tresses et coiffure afro"}. Avis des clientes et réservation en ligne sur Kitoko.`,
+    jsonLd: JSON.stringify(data).replace(/</g, "\\u003c")
+  };
+}
+
+const START = "<!--kitoko-seo-->", END = "<!--/kitoko-seo-->";
+
+// Écrit les balises dans une page (en remplaçant celles d'une exécution précédente)
+function writeHead(file, route, page, noindex, extraJsonLd) {
+  const title = page ? page.title : "Kitoko";
+  const desc = page ? page.description : cfg.pages["/"].description;
+  const url = cfg.siteUrl + (route === "/" ? "/" : route);
+  const img = cfg.siteUrl + cfg.image;
+  const exact = !route.includes("[") && !noindex;
+  const tags = [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(desc)}"/>`,
+    `<meta name="keywords" content="${esc(KEYWORDS)}"/>`,
+    `<meta name="robots" content="${noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}"/>`,
+    exact ? `<link rel="canonical" href="${esc(url)}"/>` : "",
+    `<meta property="og:type" content="website"/>`,
+    `<meta property="og:site_name" content="Kitoko"/>`,
+    `<meta property="og:locale" content="fr_BE"/>`,
+    `<meta property="og:title" content="${esc(title)}"/>`,
+    `<meta property="og:description" content="${esc(desc)}"/>`,
+    exact ? `<meta property="og:url" content="${esc(url)}"/>` : "",
+    `<meta property="og:image" content="${esc(img)}"/>`,
+    `<meta property="og:image:width" content="1200"/>`,
+    `<meta property="og:image:height" content="630"/>`,
+    `<meta name="twitter:card" content="summary_large_image"/>`,
+    `<meta name="twitter:title" content="${esc(title)}"/>`,
+    `<meta name="twitter:description" content="${esc(desc)}"/>`,
+    `<meta name="twitter:image" content="${esc(img)}"/>`,
+    common,
+    extraJsonLd ? `<script type="application/ld+json">${extraJsonLd}</script>` : ""
+  ].filter(Boolean).join("");
+  let html = fs.readFileSync(file, "utf8");
+  const i = html.indexOf(START), j = html.indexOf(END);
+  if (i !== -1 && j !== -1) html = html.slice(0, i) + html.slice(j + END.length);
+  html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/, "").replace(/<meta name="description"[^>]*>/, "");
+  html = html.replace("<head>", "<head>" + START + tags + END);
+  html = html.replace(/<html([^>]*)\slang="[^"]*"/, "<html$1").replace("<html", '<html lang="fr-BE"');
+  fs.writeFileSync(file, html);
+}
+
 (async () => {
-  const salons = await salonRoutes();
+  const indexable = [];
+  let n = 0;
+  for (const file of walk(dir)) {
+    const route = routeOf(file);
+    if (/^\/salon\/(?!\[)/.test(route)) continue; // pages de salons créées plus bas
+    const lp = landingOf(route);
+    const page = lp ? { title: lp.title, description: lp.description } : cfg.pages[route];
+    const noindex = cfg.noindex.includes(route) || !page;
+    writeHead(file, route, page, noindex, lp ? landingJsonLd(lp) : "");
+    if (!noindex && !route.includes("[")) indexable.push({ route, prio: route === "/" ? "1.0" : lp ? "0.8" : "0.9" });
+    n++;
+  }
+
+  // Une vraie page par salon (titre, description, aperçu de partage et fiche Google propres),
+  // copiée du modèle salon/[id].html ; l'app charge ensuite le salon depuis l'adresse
+  const salons = await loadSalons();
+  const tpl = path.join(dir, "salon", "[id].html");
+  let made = 0;
+  if (fs.existsSync(tpl)) {
+    for (const sl of salons) {
+      const route = `/salon/${sl.id}`;
+      const file = path.join(dir, "salon", `${sl.id}.html`);
+      fs.copyFileSync(tpl, file);
+      const sp = salonPage(sl);
+      writeHead(file, route, sp, false, sp.jsonLd);
+      indexable.push({ route, prio: "0.7" });
+      made++;
+    }
+  }
+
+  // Page « introuvable » servie par Vercel pour les adresses inconnues
+  const nf = path.join(dir, "+not-found.html");
+  if (fs.existsSync(nf)) fs.copyFileSync(nf, path.join(dir, "404.html"));
+
+  // Plan du site
   const today = new Date().toISOString().slice(0, 10);
-  const unique = [...new Map(indexable.map((u) => [u.route, u])).values()];
-  const urls = [...unique.sort((a, b) => b.prio.localeCompare(a.prio) || a.route.localeCompare(b.route)), ...salons]
-    .map((u) => `  <url><loc>${cfg.siteUrl}${u.route === "/" ? "/" : u.route}</loc><lastmod>${today}</lastmod><priority>${u.prio}</priority></url>`);
+  const unique = [...new Map(indexable.map((u) => [u.route, u])).values()]
+    .sort((a, b) => b.prio.localeCompare(a.prio) || a.route.localeCompare(b.route));
+  const urls = unique.map((u) => `  <url><loc>${cfg.siteUrl}${u.route === "/" ? "/" : u.route}</loc><lastmod>${today}</lastmod><priority>${u.prio}</priority></url>`);
   fs.writeFileSync(path.join(dir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
-  console.log(`Référencement : ${n} pages mises à jour, plan du site avec ${urls.length} adresses (dont ${salons.length} salons) dans ${dir}`);
+  console.log(`Référencement : ${n} pages mises à jour, ${made} pages de salons créées, plan du site avec ${urls.length} adresses dans ${dir}`);
 })();
