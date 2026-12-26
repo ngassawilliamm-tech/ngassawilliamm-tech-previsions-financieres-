@@ -31,7 +31,7 @@ export default function Cookies() {
 
       <Section title="Mesure des publicités (seulement si tu acceptes)">
         <Muted style={{ fontSize: 15, lineHeight: 22 }}>
-          Quand tu acceptes, le site charge les outils de mesure de Facebook / Instagram (Meta), TikTok et Google Ads. Ils indiquent à Kitoko combien de personnes arrivent par une publicité et combien créent un compte, une fiche de coiffeuse ou une boutique. Ces entreprises peuvent utiliser ces informations selon leurs propres règles de confidentialité.
+          Quand tu acceptes, le site charge le pixel Meta (Facebook / Instagram). Il indique à Kitoko combien de personnes arrivent par une publicité, les pages vues et combien créent un compte. Ton e-mail, ton téléphone et ton mot de passe ne sont jamais transmis. Meta peut utiliser ces informations selon ses propres règles de confidentialité. Détails dans la politique de confidentialité.
         </Muted>
         <Muted style={{ fontSize: 15, lineHeight: 22 }}>Si tu refuses, rien de tout cela n'est chargé, et le site fonctionne exactement de la même façon.</Muted>
       </Section>

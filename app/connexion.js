@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { trackConversion } from "../lib/track";
+import { trackRegistrationOnce } from "../lib/track";
 import { supabase } from "../lib/supabase";
 import { Screen, Title, Muted, Field, Btn, ErrorText, Row, Chip } from "../components/ui";
 import { Seo, SITE_URL } from "../lib/seo";
@@ -42,7 +42,12 @@ export default function Connexion() {
             ? "Un compte existe déjà avec cette adresse. Connecte-toi, ou renvoie le lien de confirmation."
             : "Le compte n'a pas pu être créé. Réessaie dans un instant.");
         }
-        trackConversion("inscription");
+        // Adresse déjà inscrite : Supabase répond sans erreur mais sans identité → pas un nouveau compte
+        if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setMode("connexion");
+          return setErr("Un compte existe déjà avec cette adresse. Connecte-toi, ou renvoie le lien de confirmation.");
+        }
+        trackRegistrationOnce(data?.user?.id);
         if (!data.session) {
           setInfo("Compte créé ! Ouvre l'e-mail de confirmation (regarde aussi les courriers indésirables) et clique sur le lien : tu reviendras directement ici.");
           setMode("connexion");

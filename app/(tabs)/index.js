@@ -1453,6 +1453,7 @@ export default function Home() {
           <Link href="/devenir-pro" style={{ color: t.accent, fontWeight: "800", marginTop: 12 }}>Coiffeuses, salons, boutiques : inscrivez-vous gratuitement →</Link>
           <Muted style={{ fontSize: 12, marginTop: 10 }}>© Kitoko · Beauté · Style · Confiance — kitoko-afro.be</Muted>
           <Row gap={14} style={{ marginTop: 6 }}>
+            <Link href="/confidentialite" style={{ color: t.muted, fontSize: 12, textDecorationLine: "underline" }}>Confidentialité</Link>
             <Link href="/cookies" style={{ color: t.muted, fontSize: 12, textDecorationLine: "underline" }}>Cookies</Link>
             {Platform.OS === "web" ? <Text onPress={openCookieChoice} style={{ color: t.muted, fontSize: 12, textDecorationLine: "underline" }}>Gérer mes cookies</Text> : null}
           </Row>

@@ -13,6 +13,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Garland, SantaHat, Snow, XMAS, useChristmas } from "../lib/christmas";
 import { SantaHopper } from "../components/SantaHopper";
 import { CookieBanner } from "../components/CookieBanner";
+import { trackPageView } from "../lib/track";
+import { useEffect, useRef } from "react";
 
 // Bouton du menu en version Noël : bonnet de Père Noël sur l'icône (au survol et sur la page
 // ouverte), page ouverte en rouge Noël avec liseré doré
@@ -164,9 +166,19 @@ function DesktopHeader({ t, pathname, pending, cartCount }) {
   );
 }
 
+// PageView à chaque changement de page sans rechargement (la 1re page est comptée au chargement du pixel)
+function usePageViews(pathname) {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    trackPageView();
+  }, [pathname]);
+}
+
 function Nav() {
   const t = useTheme();
   const pathname = usePathname();
+  usePageViews(pathname);
   const { pending } = useActivity();
   const cart = useCart();
   const { width } = useScreenWidth();
@@ -200,6 +212,7 @@ function Nav() {
         <Stack.Screen name="pro/salon" options={{ title: "Mon salon" }} />
         <Stack.Screen name="devenir-pro" options={{ title: "Devenir partenaire" }} />
         <Stack.Screen name="cookies" options={{ title: "Cookies" }} />
+        <Stack.Screen name="confidentialite" options={{ title: "Confidentialité" }} />
         <Stack.Screen name="pro/boutique" options={{ title: "Ma boutique de mèches" }} />
         <Stack.Screen name="coiffeuse-afro/[ville]" options={({ route }) => ({ title: "Coiffeuse afro à " + (cityPage(String(route.params?.ville))?.city || "…") })} />
         <Stack.Screen name="coiffure/[style]" options={({ route }) => ({ title: stylePage(String(route.params?.style))?.h1 || "Coiffure afro" })} />

@@ -55,8 +55,8 @@ export function CookieBanner() {
     >
       <Text style={{ color: t.ink, fontWeight: "800", fontSize: 16 }}>🍪 Cookies</Text>
       <Text style={{ color: t.muted, fontSize: 14, lineHeight: 20 }}>
-        Kitoko utilise des cookies de mesure (Facebook, TikTok, Google) pour savoir quelles publicités nous amènent de nouvelles coiffeuses et clientes. Rien n'est chargé sans ton accord.{" "}
-        <Link href="/cookies" style={{ color: t.accent, fontWeight: "700", textDecorationLine: "underline" }}>En savoir plus</Link>
+        Avec ton accord, Kitoko utilise le pixel Meta (Facebook / Instagram) pour savoir quelles publicités nous amènent de nouvelles coiffeuses et clientes. Ton e-mail et ton téléphone ne sont jamais transmis. Rien n'est chargé sans ton accord.{" "}
+        <Link href="/confidentialite" style={{ color: t.accent, fontWeight: "700", textDecorationLine: "underline" }}>En savoir plus</Link>
       </Text>
       <View style={{ flexDirection: "row", gap: 10 }}>
         <Pressable onPress={() => choose(false)} accessibilityRole="button" style={{ flex: 1, paddingVertical: 11, borderRadius: R.pill, borderWidth: 1, borderColor: t.line, alignItems: "center" }}>

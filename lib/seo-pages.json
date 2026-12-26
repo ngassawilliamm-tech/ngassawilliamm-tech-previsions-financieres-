@@ -21,6 +21,10 @@
     "/devenir-pro": {
       "title": "Coiffeuse afro ou vendeuse de mèches ? Inscris-toi gratuitement | Kitoko",
       "description": "Coiffeuses afro, salons de tresses et boutiques de mèches en Belgique : crée ta fiche gratuitement sur Kitoko, sans commission. Reçois des réservations en ligne et sois visible sur Google dans 67 villes."
+    },
+    "/confidentialite": {
+      "title": "Politique de confidentialité | Kitoko",
+      "description": "Quelles données Kitoko collecte, pourquoi, combien de temps, le pixel Meta (Facebook/Instagram) et tes droits (RGPD)."
     }
   },
   "noindex": [
@@ -49,7 +53,7 @@
   },
   "pixels": {
     "_aide": "Coller ici l'identifiant du pixel Meta (Facebook/Instagram, que des chiffres) et du pixel TikTok. Vide = rien n'est envoyé.",
-    "meta": "",
+    "meta": "1235920245685437",
     "tiktok": ""
   }
 }
