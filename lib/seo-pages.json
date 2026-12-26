@@ -45,5 +45,10 @@
       "salon": "",
       "boutique": ""
     }
+  },
+  "pixels": {
+    "_aide": "Coller ici l'identifiant du pixel Meta (Facebook/Instagram, que des chiffres) et du pixel TikTok. Vide = rien n'est envoyé.",
+    "meta": "",
+    "tiktok": ""
   }
 }
