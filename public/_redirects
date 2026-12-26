@@ -1,0 +1,4 @@
+# Netlify et Cloudflare Pages : pages dont l'adresse contient un identifiant.
+# Les pages de salons sont générées une par une (npm run build:web) : pas de règle.
+/reserver/*   /reserver/page   200
+/avis/*       /avis/page       200

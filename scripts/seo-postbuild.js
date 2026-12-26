@@ -208,7 +208,14 @@ function writeHead(file, route, page, noindex, extraJsonLd) {
     }
   }
 
-  // Page « introuvable » servie par Vercel pour les adresses inconnues
+  // Copies sans crochets des pages à identifiant (règles de public/_redirects,
+  // Netlify / Cloudflare Pages)
+  for (const [from, to] of [["reserver/[id].html", "reserver/page.html"], ["avis/[bookingId].html", "avis/page.html"]]) {
+    const f = path.join(dir, from);
+    if (fs.existsSync(f)) fs.copyFileSync(f, path.join(dir, to));
+  }
+
+  // Page « introuvable » servie pour les adresses inconnues (Vercel, Netlify, Cloudflare)
   const nf = path.join(dir, "+not-found.html");
   if (fs.existsSync(nf)) fs.copyFileSync(nf, path.join(dir, "404.html"));
 
