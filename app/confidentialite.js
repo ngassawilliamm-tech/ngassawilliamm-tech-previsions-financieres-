@@ -20,6 +20,10 @@ function P({ children }) {
   return <Muted style={{ fontSize: 15, lineHeight: 23 }}>{children}</Muted>;
 }
 
+// Responsable du traitement et contact (RGPD)
+const RESPONSABLE = "William Carel Fonkeu Ngassa";
+const CONTACT = "ngassawilliamm@gmail.com";
+
 export default function Confidentialite() {
   const t = useTheme();
   const fb = pages.social?.facebook;
@@ -30,7 +34,9 @@ export default function Confidentialite() {
       <Body style={{ color: t.muted }}>Dernière mise à jour : 27 décembre 2026</Body>
 
       <S title="Qui sommes-nous ?">
-        <P>Kitoko (kitoko-afro.be) met en relation des clientes avec des coiffeuses afro et des boutiques de mèches en Belgique. Kitoko est responsable des données décrites sur cette page.</P>
+        <P>Kitoko (kitoko-afro.be) met en relation des clientes avec des coiffeuses afro et des boutiques de mèches en Belgique.</P>
+        <P>Responsable du traitement : <Text style={{ fontWeight: "800" }}>{RESPONSABLE}</Text>, pour Kitoko (Belgique).</P>
+        <P>Contact : <Link href={`mailto:${CONTACT}`} style={{ color: t.accent, fontWeight: "700", textDecorationLine: "underline" }}>{CONTACT}</Link></P>
       </S>
 
       <S title="Les données que nous utilisons">
@@ -58,7 +64,7 @@ export default function Confidentialite() {
 
       <S title="Tes droits">
         <P>Tu peux demander à voir, corriger ou supprimer tes données, t'opposer à leur utilisation ou retirer ton consentement. Tu peux aussi porter plainte auprès de l'Autorité de protection des données (autoriteprotectiondonnees.be).</P>
-        <P>Pour exercer tes droits, écris-nous {fb ? <Link href={fb} style={{ color: t.accent, fontWeight: "700", textDecorationLine: "underline" }}>via notre page Facebook Kitoko Afro</Link> : null}.</P>
+        <P>Pour exercer tes droits, écris à <Link href={`mailto:${CONTACT}`} style={{ color: t.accent, fontWeight: "700", textDecorationLine: "underline" }}>{CONTACT}</Link>{fb ? <>, ou contacte-nous <Link href={fb} style={{ color: t.accent, fontWeight: "700", textDecorationLine: "underline" }}>via notre page Facebook Kitoko Afro</Link></> : null}. Nous répondons dans un délai d'un mois.</P>
       </S>
 
       <S title="Cookies">
