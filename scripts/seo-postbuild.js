@@ -140,26 +140,26 @@ function salonPage(sl) {
 
 const START = "<!--kitoko-seo-->", END = "<!--/kitoko-seo-->";
 
-// Pixels Facebook/Instagram (Meta) et TikTok, seulement si leurs identifiants sont réglés
-// dans seo-pages.json → pixels. Ils comptent les visites et les inscriptions des publicités.
-function pixelTags() {
+// Mesure des publicités : Google Ads, pixel Meta (Facebook/Instagram), pixel TikTok.
+// RGPD : rien n'est chargé tant que le visiteur n'a pas cliqué « Accepter » dans le bandeau
+// cookies (components/CookieBanner.js). Le choix est gardé dans localStorage « kitoko-consent ».
+// Si aucun identifiant n'est réglé dans seo-pages.json (pixels, ads), rien n'est ajouté et
+// le bandeau ne s'affiche pas.
+function trackersTag() {
   const px = cfg.pixels || {};
-  let out = "";
+  const ads = cfg.ads && cfg.ads.id;
+  const parts = [];
+  if (ads && /^(AW|G)-[A-Z0-9]+$/.test(ads)) {
+    parts.push(`var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=${ads}';document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${ads}');`);
+  }
   if (px.meta && /^\d{10,20}$/.test(px.meta)) {
-    out += `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${px.meta}');fbq('track','PageView');</script>`;
+    parts.push(`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${px.meta}');fbq('track','PageView');`);
   }
   if (px.tiktok && /^[A-Z0-9]{10,30}$/.test(px.tiktok)) {
-    out += `<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var s=d.createElement("script");s.type="text/javascript",s.async=!0,s.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(s,a)};ttq.load('${px.tiktok}');ttq.page();}(window,document,'ttq');</script>`;
+    parts.push(`!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var s=d.createElement("script");s.type="text/javascript",s.async=!0,s.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(s,a)};ttq.load('${px.tiktok}');ttq.page();}(window,document,'ttq');`);
   }
-  return out;
-}
-
-// Balise Google (Google Ads), seulement si un identifiant est réglé dans seo-pages.json → ads.id
-function gtagTag() {
-  const id = cfg.ads && cfg.ads.id;
-  if (!id || !/^(AW|G)-[A-Z0-9]+$/.test(id)) return "";
-  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>` +
-    `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${id}');</script>`;
+  if (!parts.length) return "";
+  return `<script>window.kitokoTrackers=true;window.kitokoLoadTrackers=function(){if(window.__kitokoTrackersOn)return;window.__kitokoTrackersOn=true;${parts.join("")}};try{if(localStorage.getItem('kitoko-consent')==='yes')window.kitokoLoadTrackers()}catch(e){}</script>`;
 }
 
 // Écrit les balises dans une page (en remplaçant celles d'une exécution précédente)
@@ -189,8 +189,7 @@ function writeHead(file, route, page, noindex, extraJsonLd) {
     `<meta name="twitter:description" content="${esc(desc)}"/>`,
     `<meta name="twitter:image" content="${esc(img)}"/>`,
     common,
-    gtagTag(),
-    pixelTags(),
+    trackersTag(),
     extraJsonLd ? `<script type="application/ld+json">${extraJsonLd}</script>` : ""
   ].filter(Boolean).join("");
   let html = fs.readFileSync(file, "utf8");

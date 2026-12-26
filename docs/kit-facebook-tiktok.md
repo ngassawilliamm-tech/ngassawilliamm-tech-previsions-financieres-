@@ -119,8 +119,12 @@ Allez dans **Gestionnaire de publicités → + Créer**.
 | Après 7 jours | Le **coût par inscription** : 3 à 8 €, c'est bien. Au-delà de 15 €, il faut changer de visuel ou d'audience. |
 | Chaque semaine | Coupez la publicité la moins bonne et doublez le budget de la meilleure. |
 
-## D. Obligatoire en Belgique : bandeau cookies
+## D. Bandeau cookies (RGPD) – en place
 
-En Europe (RGPD), les pixels Facebook et TikTok ne doivent se déclencher **qu'après l'accord du visiteur** (« Accepter les cookies »).
+Le site demande l'accord des visiteurs (« Accepter » / « Refuser ») **avant** de charger les pixels Facebook et TikTok et la balise Google Ads. Si le visiteur refuse, rien n'est chargé.
 
-Le site n'a pas encore de bandeau cookies. **Avant d'installer les pixels, il faut l'ajouter.** Je peux le faire : les pixels ne se chargeront qu'après le clic sur « Accepter ».
+- Le bandeau n'apparaît **que lorsqu'au moins un identifiant de pixel est rempli** : sans outil de mesure, il n'y a rien à demander.
+- La page **www.kitoko-afro.be/cookies** explique ce qui est enregistré.
+- Le lien « Gérer mes cookies », en bas de l'accueil, permet de changer d'avis.
+
+Les visiteurs qui refusent ne sont pas comptés : les chiffres des pixels seront donc un peu en dessous de la réalité. C'est normal.

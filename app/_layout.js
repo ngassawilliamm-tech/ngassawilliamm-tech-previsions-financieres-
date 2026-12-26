@@ -12,6 +12,7 @@ import { cityPage, stylePage } from "../lib/landing-content";
 import { LinearGradient } from "expo-linear-gradient";
 import { Garland, SantaHat, Snow, XMAS, useChristmas } from "../lib/christmas";
 import { SantaHopper } from "../components/SantaHopper";
+import { CookieBanner } from "../components/CookieBanner";
 
 // Bouton du menu en version Noël : bonnet de Père Noël sur l'icône (au survol et sur la page
 // ouverte), page ouverte en rouge Noël avec liseré doré
@@ -198,10 +199,12 @@ function Nav() {
         <Stack.Screen name="connexion" options={{ title: "Connexion", presentation: "modal" }} />
         <Stack.Screen name="pro/salon" options={{ title: "Mon salon" }} />
         <Stack.Screen name="devenir-pro" options={{ title: "Devenir partenaire" }} />
+        <Stack.Screen name="cookies" options={{ title: "Cookies" }} />
         <Stack.Screen name="pro/boutique" options={{ title: "Ma boutique de mèches" }} />
         <Stack.Screen name="coiffeuse-afro/[ville]" options={({ route }) => ({ title: "Coiffeuse afro à " + (cityPage(String(route.params?.ville))?.city || "…") })} />
         <Stack.Screen name="coiffure/[style]" options={({ route }) => ({ title: stylePage(String(route.params?.style))?.h1 || "Coiffure afro" })} />
       </Stack>
+      {Platform.OS === "web" ? <CookieBanner /> : null}
     </View>
   );
 }

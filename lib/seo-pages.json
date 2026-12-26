@@ -32,7 +32,8 @@
     "/reserver/[id]",
     "/avis/[bookingId]",
     "/+not-found",
-    "/_sitemap"
+    "/_sitemap",
+    "/cookies"
   ],
   "social": {
     "facebook": "https://www.facebook.com/profile.php?id=61596662368673"
