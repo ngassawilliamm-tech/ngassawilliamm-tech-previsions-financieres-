@@ -260,24 +260,28 @@ function writeHead(file, route, page, noindex, extraJsonLd) {
 function moveNodeModulesAssets() {
   const from = path.join(dir, "assets", "node_modules");
   if (!fs.existsSync(from)) return;
+  // Tous les fichiers vont à plat dans assets/icons/ (noms déjà uniques grâce à leur empreinte),
+  // sans sous-dossiers : certains hébergeurs ignorent des dossiers comme node_modules, lib ou build.
   const files = walkAll(from);
+  const map = {};
   for (const f of files) {
     const rel = path.relative(from, f).replace(/\\/g, "/");
-    const target = path.join(dir, "assets", "lib", rel.replace(/(^|\/)@/g, "$1"));
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.renameSync(f, target);
+    const name = path.basename(f);
+    fs.mkdirSync(path.join(dir, "assets", "icons"), { recursive: true });
+    fs.renameSync(f, path.join(dir, "assets", "icons", name));
+    map["/assets/node_modules/" + rel] = "/assets/icons/" + name;
   }
   fs.rmSync(from, { recursive: true, force: true });
-  const rewrite = (s) => s.replace(/\/assets\/node_modules\/([^"'\s)]+)/g, (m, rest) => "/assets/lib/" + rest.replace(/(^|\/)@/g, "$1"));
   let changed = 0;
   for (const f of walkAll(dir)) {
     if (!/\.(js|html|css|json)$/.test(f)) continue;
-    const s = fs.readFileSync(f, "utf8");
+    let s = fs.readFileSync(f, "utf8");
     if (!s.includes("/assets/node_modules/")) continue;
-    fs.writeFileSync(f, rewrite(s));
+    for (const [o, n] of Object.entries(map)) s = s.split(o).join(n);
+    fs.writeFileSync(f, s);
     changed++;
   }
-  console.log(`Icônes : ${files.length} fichiers déplacés hors de node_modules (${changed} fichiers mis à jour)`);
+  console.log(`Icônes : ${files.length} fichiers rangés dans assets/icons (${changed} fichiers mis à jour)`);
 }
 
 function walkAll(d, out = []) {
