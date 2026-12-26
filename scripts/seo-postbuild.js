@@ -46,7 +46,8 @@ const jsonLd = JSON.stringify({
       "@type": "Organization", "@id": cfg.siteUrl + "/#org", name: "Kitoko", url: cfg.siteUrl,
       logo: cfg.siteUrl + "/logo-kitoko.png", slogan: "Beauté · Style · Confiance",
       areaServed: { "@type": "Country", name: "Belgique" },
-      knowsAbout: ["Tresses africaines", "Box braids", "Knotless braids", "Cornrows", "Locks", "Twists", "Mèches"]
+      knowsAbout: ["Tresses africaines", "Box braids", "Knotless braids", "Cornrows", "Locks", "Twists", "Mèches"],
+      sameAs: Object.values(cfg.social || {})
     }
   ]
 }).replace(/</g, "\\u003c");

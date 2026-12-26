@@ -14,7 +14,23 @@
       "title": "Mèches pour tresses livrées au salon – X-pression, Kanekalon, afro kinky | Kitoko",
       "description": "Achète tes mèches pour box braids, knotless, twists et crochet braids auprès de boutiques en Belgique, et fais-les livrer au salon avant ta séance. Bruxelles, Liège, Anvers et plus."
     },
-    "/salon/[id]": { "title": "Salon de coiffure afro | Kitoko", "description": "Coiffeuse afro sur Kitoko : coiffures proposées, avis des clientes et réservation en ligne." }
+    "/salon/[id]": {
+      "title": "Salon de coiffure afro | Kitoko",
+      "description": "Coiffeuse afro sur Kitoko : coiffures proposées, avis des clientes et réservation en ligne."
+    }
   },
-  "noindex": ["/espace", "/panier", "/connexion", "/pro/salon", "/pro/boutique", "/reserver/[id]", "/avis/[bookingId]", "/+not-found", "/_sitemap"]
+  "noindex": [
+    "/espace",
+    "/panier",
+    "/connexion",
+    "/pro/salon",
+    "/pro/boutique",
+    "/reserver/[id]",
+    "/avis/[bookingId]",
+    "/+not-found",
+    "/_sitemap"
+  ],
+  "social": {
+    "facebook": "https://www.facebook.com/profile.php?id=61596662368673"
+  }
 }

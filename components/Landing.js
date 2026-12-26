@@ -9,6 +9,7 @@ import { useTheme, R } from "../lib/theme";
 import { MODE_LABEL } from "../lib/constants";
 import { Screen, Card, Row, Avatar, Body, Muted, Chip, Rating, Btn, Eyebrow, Loading } from "./ui";
 import { ShareButtons } from "./ShareButtons";
+import { SocialLinks } from "./SocialLinks";
 import { Seo } from "../lib/seo";
 
 function H({ level = 2, children, size }) {
@@ -142,6 +143,8 @@ export default function Landing({ kind, title, h1, eyebrow, intro, paragraphs, f
         <Muted>Envoie-la à une amie qui cherche sa prochaine coiffure.</Muted>
         <ShareButtons path={path} text={shareText} />
       </Card>
+
+      <SocialLinks />
 
       <Row gap={14}>
         <A href="/" strong>Accueil Kitoko</A>

@@ -20,6 +20,7 @@ import { Seo } from "../../lib/seo";
 import { PHOTOS } from "../../lib/photos";
 import { useScreenWidth } from "../../lib/useScreenWidth";
 import { useMousePosition, useTilt } from "../../lib/mouse";
+import { SocialLinks } from "../../components/SocialLinks";
 
 const CITY_KEY = "kitoko.ville";
 const USE_NATIVE = Platform.OS !== "web";
@@ -1445,6 +1446,7 @@ export default function Home() {
               </Link>
             ))}
           </View>
+          <View style={{ marginTop: 12 }}><SocialLinks /></View>
           <Muted style={{ fontSize: 12, marginTop: 10 }}>© Kitoko · Beauté · Style · Confiance — kitoko-afro.be</Muted>
         </View>
         </View>
