@@ -9,8 +9,50 @@ import { ActivityProvider, useActivity } from "../lib/activity";
 import { useTheme } from "../lib/theme";
 import { useScreenWidth } from "../lib/useScreenWidth";
 import { cityPage, stylePage } from "../lib/landing-content";
+import { LinearGradient } from "expo-linear-gradient";
+import { Garland, SantaHat, Snow, XMAS, useChristmas } from "../lib/christmas";
 
-function DesktopNavItem({ label, icon, href, active, t, badge }) {
+// Bouton du menu en version Noël : bonnet de Père Noël sur l'icône (au survol et sur la page
+// ouverte), page ouverte en rouge Noël avec liseré doré
+function XmasNavItem({ label, icon, href, active, t, badge }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={() => router.push(href)}
+      style={({ pressed, hovered }) => ({
+        borderRadius: 999,
+        opacity: pressed ? 0.8 : 1,
+        transform: [{ translateY: hovered && !active ? -2 : 0 }],
+        transitionDuration: "160ms",
+      })}
+    >
+      {({ hovered }) => (
+        <View style={{
+          flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 15, paddingVertical: 10, borderRadius: 999,
+          borderWidth: 1.5,
+          borderColor: active ? XMAS.gold : hovered ? "#F0C9C9" : "transparent",
+          backgroundColor: active ? XMAS.red : hovered ? "#FFF1F0" : "transparent",
+          shadowColor: XMAS.red, shadowOpacity: active ? 0.35 : 0, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
+        }}>
+          <Ionicons name={icon} size={18} color={active ? "#FFFFFF" : hovered ? XMAS.red : t.muted} />
+          <Text style={{ color: active ? "#FFFFFF" : hovered ? XMAS.red : t.ink, fontWeight: active ? "800" : "700", fontSize: 14 }}>
+            {label}
+          </Text>
+          {badge ? (
+            <View style={{ minWidth: 19, height: 19, borderRadius: 10, paddingHorizontal: 5, backgroundColor: active ? XMAS.gold : XMAS.red, alignItems: "center", justifyContent: "center" }}>
+              <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>{badge}</Text>
+            </View>
+          ) : null}
+          {active || hovered ? <SantaHat size={24} tilt={-22} style={{ position: "absolute", top: -14, left: -7 }} /> : null}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+function DesktopNavItem({ label, icon, href, active, t, badge, xmas }) {
+  if (xmas) return <XmasNavItem label={label} icon={icon} href={href} active={active} t={t} badge={badge} />;
   return (
     <Pressable
       accessibilityRole="button"
@@ -41,6 +83,7 @@ function DesktopNavItem({ label, icon, href, active, t, badge }) {
 }
 
 function DesktopHeader({ t, pathname, pending, cartCount }) {
+  const xmas = useChristmas();
   const links = [
     { label: "Accueil", href: "/", icon: "home-outline", match: pathname === "/" },
     { label: "Coiffeuses", href: "/coiffeuses", icon: "cut-outline", match: pathname.startsWith("/coiffeuses") || pathname.startsWith("/salon/") || pathname.startsWith("/reserver/") },
@@ -49,17 +92,23 @@ function DesktopHeader({ t, pathname, pending, cartCount }) {
   ];
 
   return (
-    <View style={{ backgroundColor: t.surface, borderBottomWidth: 1, borderBottomColor: t.line, zIndex: 10 }}>
+    <View style={{ backgroundColor: t.surface, borderBottomWidth: xmas ? 0 : 1, borderBottomColor: t.line, zIndex: 10 }}>
+      {xmas ? <Snow count={22} height={78} /> : null}
       <View style={{ width: "100%", maxWidth: 1240, minHeight: 76, alignSelf: "center", paddingHorizontal: 28, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 18 }}>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.replace("/")}
           style={{ flexDirection: "row", alignItems: "center", gap: 10, minWidth: 150 }}
         >
-          <Image source={require("../assets/logo.png")} accessibilityLabel="Logo Kitoko" style={{ width: 38, height: 38, borderRadius: 9 }} />
+          <View>
+            <Image source={require("../assets/logo.png")} accessibilityLabel="Logo Kitoko" style={{ width: 38, height: 38, borderRadius: 9 }} />
+            {xmas ? <SantaHat size={28} tilt={-20} style={{ position: "absolute", top: -17, left: -10 }} /> : null}
+          </View>
           <View>
             <Text style={{ color: t.ink, fontSize: 21, fontWeight: "900", letterSpacing: -0.5 }}>KITOKO</Text>
-            <Text style={{ color: t.muted, fontSize: 10, letterSpacing: 1.1, textTransform: "uppercase" }}>Beauté afro en Belgique</Text>
+            <Text style={{ color: xmas ? XMAS.red : t.muted, fontSize: 10, letterSpacing: 1.1, textTransform: "uppercase", fontWeight: xmas ? "800" : "400" }}>
+              {xmas ? "Joyeuses fêtes · Beauté afro" : "Beauté afro en Belgique"}
+            </Text>
           </View>
         </Pressable>
 
@@ -72,19 +121,40 @@ function DesktopHeader({ t, pathname, pending, cartCount }) {
               href={item.href}
               t={t}
               active={item.match}
+              xmas={xmas}
               badge={item.badge ? (item.badge > 9 ? "9+" : item.badge) : null}
             />
           ))}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/panier")}
-            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 15, paddingVertical: 11, marginLeft: 4, borderRadius: 999, backgroundColor: t.accent, opacity: pressed ? 0.8 : 1 })}
-          >
-            <Ionicons name="cart-outline" size={18} color={t.accentInk} />
-            <Text style={{ color: t.accentInk, fontSize: 14, fontWeight: "800" }}>Panier{cartCount ? ` · ${cartCount}` : ""}</Text>
-          </Pressable>
+          {xmas ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Panier"
+              onPress={() => router.push("/panier")}
+              style={({ pressed, hovered }) => ({ marginLeft: 6, borderRadius: 999, opacity: pressed ? 0.85 : 1, transform: [{ scale: hovered ? 1.05 : 1 }], transitionDuration: "160ms" })}
+            >
+              <LinearGradient
+                colors={[XMAS.green, "#0E4A27"]}
+                start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+                style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: XMAS.gold }}
+              >
+                <Ionicons name="gift-outline" size={18} color="#FFFFFF" />
+                <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "800" }}>Panier{cartCount ? ` · ${cartCount}` : ""}</Text>
+              </LinearGradient>
+              <SantaHat size={24} tilt={-22} style={{ position: "absolute", top: -14, left: -7 }} />
+            </Pressable>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/panier")}
+              style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 15, paddingVertical: 11, marginLeft: 4, borderRadius: 999, backgroundColor: t.accent, opacity: pressed ? 0.8 : 1 })}
+            >
+              <Ionicons name="cart-outline" size={18} color={t.accentInk} />
+              <Text style={{ color: t.accentInk, fontSize: 14, fontWeight: "800" }}>Panier{cartCount ? ` · ${cartCount}` : ""}</Text>
+            </Pressable>
+          )}
         </View>
       </View>
+      {xmas ? <Garland count={64} /> : null}
     </View>
   );
 }

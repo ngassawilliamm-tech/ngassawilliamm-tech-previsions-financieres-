@@ -4,18 +4,27 @@ import { Platform, useWindowDimensions } from "react-native";
 import { useTheme } from "../../lib/theme";
 import { useActivity } from "../../lib/activity";
 import { useScreenWidth } from "../../lib/useScreenWidth";
+import { View } from "react-native";
+import { SantaHat, XMAS, useChristmas } from "../../lib/christmas";
 
 export default function TabsLayout() {
   const t = useTheme();
   const { pending } = useActivity();
   const { width } = useScreenWidth();
   const desktopWeb = Platform.OS === "web" && width >= 900;
-  const icon = (name) => ({ color, size }) => <Ionicons name={name} color={color} size={size} />;
+  const xmas = useChristmas();
+  // À Noël : bonnet de Père Noël sur l'icône de l'onglet ouvert
+  const icon = (name) => ({ color, size, focused }) => (
+    <View>
+      <Ionicons name={name} color={xmas && focused ? XMAS.red : color} size={size} />
+      {xmas && focused ? <SantaHat size={18} style={{ position: "absolute", top: -11, left: -6 }} /> : null}
+    </View>
+  );
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: t.accent,
+        tabBarActiveTintColor: xmas ? XMAS.red : t.accent,
         tabBarInactiveTintColor: t.muted,
         tabBarStyle: desktopWeb
           ? { display: "none" }
