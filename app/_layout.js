@@ -11,6 +11,7 @@ import { useScreenWidth } from "../lib/useScreenWidth";
 import { cityPage, stylePage } from "../lib/landing-content";
 import { LinearGradient } from "expo-linear-gradient";
 import { Garland, SantaHat, Snow, XMAS, useChristmas } from "../lib/christmas";
+import { SantaHopper } from "../components/SantaHopper";
 
 // Bouton du menu en version Noël : bonnet de Père Noël sur l'icône (au survol et sur la page
 // ouverte), page ouverte en rouge Noël avec liseré doré
@@ -19,6 +20,7 @@ function XmasNavItem({ label, icon, href, active, t, badge }) {
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
+      dataSet={{ perch: "nav" }}
       onPress={() => router.push(href)}
       style={({ pressed, hovered }) => ({
         borderRadius: 999,
@@ -93,8 +95,8 @@ function DesktopHeader({ t, pathname, pending, cartCount }) {
 
   return (
     <View style={{ backgroundColor: t.surface, borderBottomWidth: xmas ? 0 : 1, borderBottomColor: t.line, zIndex: 10 }}>
-      {xmas ? <Snow count={22} height={78} /> : null}
-      <View style={{ width: "100%", maxWidth: 1240, minHeight: 76, alignSelf: "center", paddingHorizontal: 28, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 18 }}>
+      {xmas ? <Snow count={22} height={130} /> : null}
+      <View style={{ width: "100%", maxWidth: 1240, minHeight: 76, alignSelf: "center", paddingHorizontal: 28, paddingTop: xmas ? 46 : 0, paddingBottom: xmas ? 6 : 0, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 18 }}>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.replace("/")}
@@ -129,6 +131,7 @@ function DesktopHeader({ t, pathname, pending, cartCount }) {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Panier"
+              dataSet={{ perch: "nav" }}
               onPress={() => router.push("/panier")}
               style={({ pressed, hovered }) => ({ marginLeft: 6, borderRadius: 999, opacity: pressed ? 0.85 : 1, transform: [{ scale: hovered ? 1.05 : 1 }], transitionDuration: "160ms" })}
             >
@@ -155,6 +158,7 @@ function DesktopHeader({ t, pathname, pending, cartCount }) {
         </View>
       </View>
       {xmas ? <Garland count={64} /> : null}
+      {xmas ? <SantaHopper /> : null}
     </View>
   );
 }

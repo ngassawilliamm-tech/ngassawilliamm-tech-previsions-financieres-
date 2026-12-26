@@ -226,5 +226,42 @@ function writeHead(file, route, page, noindex, extraJsonLd) {
     .sort((a, b) => b.prio.localeCompare(a.prio) || a.route.localeCompare(b.route));
   const urls = unique.map((u) => `  <url><loc>${cfg.siteUrl}${u.route === "/" ? "/" : u.route}</loc><lastmod>${today}</lastmod><priority>${u.prio}</priority></url>`);
   fs.writeFileSync(path.join(dir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+  moveNodeModulesAssets();
   console.log(`Référencement : ${n} pages mises à jour, ${made} pages de salons créées, plan du site avec ${urls.length} adresses dans ${dir}`);
 })();
+
+// Netlify (dépôt par glisser-déposer) ignore les dossiers nommés « node_modules » :
+// les polices des icônes (assets/node_modules/@expo/...) n'étaient pas envoyées et les
+// icônes s'affichaient en petits carrés. On les déplace dans assets/lib/ et on met à jour
+// les adresses dans les fichiers du site.
+function moveNodeModulesAssets() {
+  const from = path.join(dir, "assets", "node_modules");
+  if (!fs.existsSync(from)) return;
+  const files = walkAll(from);
+  for (const f of files) {
+    const rel = path.relative(from, f).replace(/\\/g, "/");
+    const target = path.join(dir, "assets", "lib", rel.replace(/(^|\/)@/g, "$1"));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.renameSync(f, target);
+  }
+  fs.rmSync(from, { recursive: true, force: true });
+  const rewrite = (s) => s.replace(/\/assets\/node_modules\/([^"'\s)]+)/g, (m, rest) => "/assets/lib/" + rest.replace(/(^|\/)@/g, "$1"));
+  let changed = 0;
+  for (const f of walkAll(dir)) {
+    if (!/\.(js|html|css|json)$/.test(f)) continue;
+    const s = fs.readFileSync(f, "utf8");
+    if (!s.includes("/assets/node_modules/")) continue;
+    fs.writeFileSync(f, rewrite(s));
+    changed++;
+  }
+  console.log(`Icônes : ${files.length} fichiers déplacés hors de node_modules (${changed} fichiers mis à jour)`);
+}
+
+function walkAll(d, out = []) {
+  for (const f of fs.readdirSync(d)) {
+    const p = path.join(d, f);
+    if (fs.statSync(p).isDirectory()) walkAll(p, out);
+    else out.push(p);
+  }
+  return out;
+}

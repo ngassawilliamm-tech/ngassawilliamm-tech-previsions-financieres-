@@ -316,6 +316,7 @@ function PressScale({ children, onPress, style, accessibilityLabel, role = "butt
       onPressOut={() => to(1, 8)}
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel}
+      dataSet={tilt ? { perch: "card" } : undefined}
     >
       <Animated.View ref={tl.ref} style={[style, tilt && Platform.OS === "web" ? { overflow: "hidden" } : null, { transform: [{ scale }, ...tl.transform] }]}>
         {children}
