@@ -19,6 +19,7 @@ import { Portrait, PortraitAvatar, PEOPLE } from "../../components/Portrait";
 import { Seo } from "../../lib/seo";
 import { PHOTOS } from "../../lib/photos";
 import { useScreenWidth } from "../../lib/useScreenWidth";
+import { useMousePosition, useTilt } from "../../lib/mouse";
 
 const CITY_KEY = "kitoko.ville";
 const USE_NATIVE = Platform.OS !== "web";
@@ -300,10 +301,12 @@ function Rise({ children, delay = 0, reduce, style, from = 26 }) {
 // Carte qui rebondit légèrement quand on appuie dessus
 // `role` : "button" par défaut. Mettre role="link" quand la carte contient elle-même
 // un bouton (un bouton ne peut pas en contenir un autre sur le site web).
-function PressScale({ children, onPress, style, accessibilityLabel, role = "button" }) {
+// `tilt` : sur le site avec une souris, la carte s'incline vers le curseur avec un reflet
+function PressScale({ children, onPress, style, accessibilityLabel, role = "button", tilt = true }) {
   const scale = useRef(new Animated.Value(1)).current;
   const to = (v, bounciness) =>
     Animated.spring(scale, { toValue: v, speed: 22, bounciness, useNativeDriver: USE_NATIVE }).start();
+  const tl = useTilt({ max: 7, enabled: tilt });
 
   return (
     <Pressable
@@ -313,7 +316,21 @@ function PressScale({ children, onPress, style, accessibilityLabel, role = "butt
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel}
     >
-      <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>
+      <Animated.View ref={tl.ref} style={[style, tilt && Platform.OS === "web" ? { overflow: "hidden" } : null, { transform: [{ scale }, ...tl.transform] }]}>
+        {children}
+        {tilt && Platform.OS === "web" ? (
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              position: "absolute", width: 260, height: 260, borderRadius: 130, marginLeft: -130, marginTop: -130,
+              backgroundColor: "#ffffff", filter: "blur(40px)",
+              left: tl.gx.interpolate({ inputRange: [0, 100], outputRange: ["0%", "100%"] }),
+              top: tl.gy.interpolate({ inputRange: [0, 100], outputRange: ["0%", "100%"] }),
+              opacity: tl.glare.interpolate({ inputRange: [0, 1], outputRange: [0, 0.35] })
+            }}
+          />
+        ) : null}
+      </Animated.View>
     </Pressable>
   );
 }
@@ -498,7 +515,7 @@ function CityStrip({ t, city, setCity, counts, onMore, reduce }) {
         if (c === "__more") {
           return (
             <Rise delay={index * 40} reduce={reduce} from={12}>
-              <PressScale onPress={onMore} accessibilityLabel="Toutes les villes"
+              <PressScale tilt={false} onPress={onMore} accessibilityLabel="Toutes les villes"
                 style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: R.pill, borderWidth: 1, borderStyle: "dashed", borderColor: t.muted }}>
                 <Ionicons name="search" size={15} color={t.ink} />
                 <Text style={{ color: t.ink, fontWeight: "700" }}>Toutes les villes ({CITIES.length})</Text>
@@ -511,6 +528,7 @@ function CityStrip({ t, city, setCity, counts, onMore, reduce }) {
         return (
           <Rise delay={index * 40} reduce={reduce} from={12}>
             <PressScale
+              tilt={false}
               onPress={() => setCity(c)}
               accessibilityLabel={c || "Toute la Belgique"}
               style={{
@@ -756,6 +774,13 @@ function HeroBackground({ t, scrollY, reduce, desktop, width }) {
   const scale = k.interpolate({ inputRange: [0, 1], outputRange: [1.04, 1.16] });
   const tx = k.interpolate({ inputRange: [0, 1], outputRange: [-18, 18] });
   const ty = scrollY.interpolate({ inputRange: [-200, 0, 600], outputRange: [-50, 0, 160], extrapolate: "clamp" });
+  // Site avec souris : la grande photo glisse doucement à l'opposé du curseur, la petite
+  // photo dans son sens (effet de profondeur), et un halo de lumière suit le curseur
+  const mouse = useMousePosition(desktop && !reduce);
+  const mx = mouse.x.interpolate({ inputRange: [-1, 1], outputRange: [22, -22] });
+  const my = mouse.y.interpolate({ inputRange: [-1, 1], outputRange: [14, -14] });
+  const cx = mouse.x.interpolate({ inputRange: [-1, 1], outputRange: [-34, 34] });
+  const cy = mouse.y.interpolate({ inputRange: [-1, 1], outputRange: [-24, 24] });
   const rgb = t.dark ? "23,16,26" : "251,248,246";
   const a = (x) => `rgba(${rgb},${x})`;
   const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 };
@@ -778,7 +803,7 @@ function HeroBackground({ t, scrollY, reduce, desktop, width }) {
           source={Platform.OS === "web" ? require("../../assets/photos/fond-accueil.jpg") : require("../../assets/photos/fond-app.jpg")}
           resizeMode="cover"
           accessibilityLabel={Platform.OS === "web" ? "Cliente aux tresses dorées dans un salon Kitoko" : "Cliente souriante aux box braids dans un salon Kitoko"}
-          style={[fill, { width: "100%", height: "100%", transform: [{ translateY: ty }, { translateX: tx }, { scale }] }]}
+          style={[fill, { width: "100%", height: "100%", transform: [{ translateY: ty }, { translateX: tx }, { translateX: mx }, { translateY: my }, { scale }] }]}
         />
         <LinearGradient
           colors={desktop ? [a(1), a(0.35), a(0), a(0)] : [a(0.8), a(0.62), a(0.82), a(1)]}
@@ -789,6 +814,19 @@ function HeroBackground({ t, scrollY, reduce, desktop, width }) {
         />
         {desktop ? <LinearGradient colors={[a(0), a(1)]} start={{ x: 0, y: 0.7 }} end={{ x: 0, y: 1 }} style={fill} /> : null}
       </View>
+
+      {/* Halo de lumière qui suit la souris (site sur ordinateur) */}
+      {desktop ? (
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: "absolute", width: 520, height: 520, borderRadius: 260, marginLeft: -260, marginTop: -260,
+            backgroundColor: t.accent, opacity: 0.16, filter: "blur(90px)",
+            left: mouse.x.interpolate({ inputRange: [-1, 1], outputRange: ["0%", "100%"] }),
+            top: mouse.y.interpolate({ inputRange: [-1, 1], outputRange: ["0%", "100%"] })
+          }}
+        />
+      ) : null}
 
       {/* Site web sur ordinateur : petite photo un peu plus bas, pour montrer les différentes origines */}
       {desktop ? (() => {
@@ -802,7 +840,7 @@ function HeroBackground({ t, scrollY, reduce, desktop, width }) {
               position: "absolute", left: boxLeft + Math.min(boxW * 0.2, 220), top: "42%", width: cardW, height: cardH,
               borderRadius: 22, borderWidth: 6, borderColor: t.surface, overflow: "hidden", backgroundColor: t.surface,
               shadowColor: "#000", shadowOpacity: 0.22, shadowRadius: 26, shadowOffset: { width: 0, height: 14 },
-              transform: [{ translateY: ty2 }, { translateY: float }, { rotate: "-4deg" }]
+              transform: [{ translateY: ty2 }, { translateY: float }, { translateX: cx }, { translateY: cy }, { rotate: "-4deg" }]
             }}
           >
             <Animated.Image
