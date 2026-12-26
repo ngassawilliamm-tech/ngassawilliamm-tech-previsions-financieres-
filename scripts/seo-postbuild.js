@@ -140,6 +140,14 @@ function salonPage(sl) {
 
 const START = "<!--kitoko-seo-->", END = "<!--/kitoko-seo-->";
 
+// Balise Google (Google Ads), seulement si un identifiant est réglé dans seo-pages.json → ads.id
+function gtagTag() {
+  const id = cfg.ads && cfg.ads.id;
+  if (!id || !/^(AW|G)-[A-Z0-9]+$/.test(id)) return "";
+  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>` +
+    `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${id}');</script>`;
+}
+
 // Écrit les balises dans une page (en remplaçant celles d'une exécution précédente)
 function writeHead(file, route, page, noindex, extraJsonLd) {
   const title = page ? page.title : "Kitoko";
@@ -167,6 +175,7 @@ function writeHead(file, route, page, noindex, extraJsonLd) {
     `<meta name="twitter:description" content="${esc(desc)}"/>`,
     `<meta name="twitter:image" content="${esc(img)}"/>`,
     common,
+    gtagTag(),
     extraJsonLd ? `<script type="application/ld+json">${extraJsonLd}</script>` : ""
   ].filter(Boolean).join("");
   let html = fs.readFileSync(file, "utf8");

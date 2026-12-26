@@ -17,6 +17,10 @@
     "/salon/[id]": {
       "title": "Salon de coiffure afro | Kitoko",
       "description": "Coiffeuse afro sur Kitoko : coiffures proposées, avis des clientes et réservation en ligne."
+    },
+    "/devenir-pro": {
+      "title": "Coiffeuse afro ou vendeuse de mèches ? Inscris-toi gratuitement | Kitoko",
+      "description": "Coiffeuses afro, salons de tresses et boutiques de mèches en Belgique : crée ta fiche gratuitement sur Kitoko, sans commission. Reçois des réservations en ligne et sois visible sur Google dans 67 villes."
     }
   },
   "noindex": [
@@ -32,5 +36,14 @@
   ],
   "social": {
     "facebook": "https://www.facebook.com/profile.php?id=61596662368673"
+  },
+  "ads": {
+    "_aide": "Coller ici l'identifiant Google Ads (AW-…) et les étiquettes de conversion. Vide = rien n'est envoyé.",
+    "id": "",
+    "conversions": {
+      "inscription": "",
+      "salon": "",
+      "boutique": ""
+    }
   }
 }

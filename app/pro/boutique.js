@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
 import { useTheme } from "../../lib/theme";
 import { CITIES, MECHE_TYPES, MECHE_COLORS, PAY_METHODS, DELAYS, euro } from "../../lib/constants";
+import { trackConversion } from "../../lib/track";
 import { Screen, Title, Muted, Label, Field, Select, MultiChips, Btn, ErrorText, Row, Body, Card, Swatch, LinkBtn } from "../../components/ui";
 import { Seo } from "../../lib/seo";
 
@@ -25,7 +26,14 @@ export default function Boutique() {
     loadProducts();
   }, [mySupplier?.id]);
 
-  if (!user) return <Screen><Title size={24}>Connecte-toi d'abord</Title><Btn title="Me connecter" onPress={() => router.push("/connexion")} /></Screen>;
+  if (!user) return (
+    <Screen>
+      <Title size={24}>Crée ton compte pour ouvrir ta boutique</Title>
+      <Muted>Gratuit. Ajoute tes mèches, les clientes commandent et se font livrer chez elles ou au salon.</Muted>
+      <Btn title="Créer mon compte gratuit" onPress={() => router.push({ pathname: "/connexion", params: { mode: "inscription", next: "/pro/boutique" } })} />
+      <Btn kind="ghost" title="J'ai déjà un compte" onPress={() => router.push({ pathname: "/connexion", params: { next: "/pro/boutique" } })} />
+    </Screen>
+  );
 
   async function saveShop() {
     setErr("");
@@ -40,6 +48,7 @@ export default function Boutique() {
     const res = mySupplier ? await supabase.from("suppliers").update(row).eq("id", mySupplier.id) : await supabase.from("suppliers").insert(row);
     setBusy(false);
     if (res.error) return setErr("La boutique n'a pas pu être enregistrée.");
+    if (!mySupplier) trackConversion("boutique");
     await refreshRoles();
   }
 

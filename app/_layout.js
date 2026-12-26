@@ -197,6 +197,7 @@ function Nav() {
         <Stack.Screen name="avis/[bookingId]" options={{ title: "Mon avis", presentation: "modal" }} />
         <Stack.Screen name="connexion" options={{ title: "Connexion", presentation: "modal" }} />
         <Stack.Screen name="pro/salon" options={{ title: "Mon salon" }} />
+        <Stack.Screen name="devenir-pro" options={{ title: "Devenir partenaire" }} />
         <Stack.Screen name="pro/boutique" options={{ title: "Ma boutique de mèches" }} />
         <Stack.Screen name="coiffeuse-afro/[ville]" options={({ route }) => ({ title: "Coiffeuse afro à " + (cityPage(String(route.params?.ville))?.city || "…") })} />
         <Stack.Screen name="coiffure/[style]" options={({ route }) => ({ title: stylePage(String(route.params?.style))?.h1 || "Coiffure afro" })} />

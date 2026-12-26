@@ -1426,6 +1426,7 @@ export default function Home() {
               <Btn kind="gold" title="J'ai un salon" onPress={() => router.push("/pro/salon")} />
               <Btn kind="ghost" title="J'ai une boutique" onPress={() => router.push("/pro/boutique")} />
             </Row>
+            <Link href="/devenir-pro" style={{ color: "#fff", textDecorationLine: "underline", fontWeight: "700", marginTop: 4 }}>Découvrir les avantages pour les pros →</Link>
           </LinearGradient>
         </View>
 
@@ -1448,6 +1449,7 @@ export default function Home() {
             ))}
           </View>
           <View style={{ marginTop: 12 }}><SocialLinks /></View>
+          <Link href="/devenir-pro" style={{ color: t.accent, fontWeight: "800", marginTop: 12 }}>Coiffeuses, salons, boutiques : inscrivez-vous gratuitement →</Link>
           <Muted style={{ fontSize: 12, marginTop: 10 }}>© Kitoko · Beauté · Style · Confiance — kitoko-afro.be</Muted>
         </View>
         </View>

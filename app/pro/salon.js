@@ -10,6 +10,7 @@ import { Seo } from "../../lib/seo";
 
 const LANGS = ["Français", "Néerlandais", "Anglais", "Lingala", "Swahili", "Portugais", "Arabe", "Wolof"];
 
+import { trackConversion } from "../../lib/track";
 // Création ou modification d'une fiche salon (la sienne, ou un salon importé pour l'équipe)
 export default function ProSalon() {
   const { id } = useLocalSearchParams(); const t = useTheme(); const { user, mySalon, isAdmin, refreshRoles } = useAuth();
@@ -27,7 +28,14 @@ export default function ProSalon() {
     load();
   }, [id, mySalon?.id]);
 
-  if (!user) return <Screen><Title size={24}>Connecte-toi d'abord</Title><Btn title="Me connecter" onPress={() => router.push("/connexion")} /></Screen>;
+  if (!user) return (
+    <Screen>
+      <Title size={24}>Crée ton compte pour inscrire ton salon</Title>
+      <Muted>Gratuit, sans commission. Ensuite tu remplis ta fiche et les clientes peuvent réserver.</Muted>
+      <Btn title="Créer mon compte gratuit" onPress={() => router.push({ pathname: "/connexion", params: { mode: "inscription", next: "/pro/salon" } })} />
+      <Btn kind="ghost" title="J'ai déjà un compte" onPress={() => router.push({ pathname: "/connexion", params: { next: "/pro/salon" } })} />
+    </Screen>
+  );
 
   async function save() {
     setErr("");
@@ -42,7 +50,8 @@ export default function ProSalon() {
     const res = editId ? await supabase.from("salons").update(row).eq("id", editId) : await supabase.from("salons").insert({ ...row, owner_id: user.id });
     setBusy(false);
     if (res.error) return setErr(res.error.code === "23505" ? "Tu as déjà un salon sur ce compte." : "La fiche n'a pas pu être enregistrée.");
-    await refreshRoles(); router.back();
+    if (!editId) trackConversion("salon");
+    await refreshRoles(); router.canGoBack() ? router.back() : router.replace("/espace");
   }
 
   return (

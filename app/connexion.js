@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { trackConversion } from "../lib/track";
 import { supabase } from "../lib/supabase";
 import { Screen, Title, Muted, Field, Btn, ErrorText, Row, Chip } from "../components/ui";
 import { Seo } from "../lib/seo";
 
 // Connexion par e-mail et mot de passe (le code par e-mail reviendra avec un service d'envoi d'e-mails dédié)
 export default function Connexion() {
-  const [mode, setMode] = useState("connexion");
+  // ?mode=inscription&next=/pro/salon : arrivée depuis « Devenir partenaire » ou une publicité
+  const params = useLocalSearchParams();
+  const next = typeof params.next === "string" && params.next.startsWith("/") ? params.next : null;
+  const [mode, setMode] = useState(params.mode === "inscription" ? "inscription" : "connexion");
+  const done = () => (next ? router.replace(next) : router.back());
   const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [password2, setPassword2] = useState("");
   const [err, setErr] = useState(""); const [info, setInfo] = useState(""); const [busy, setBusy] = useState(false);
 
@@ -20,13 +25,14 @@ export default function Connexion() {
       const { data, error } = await supabase.auth.signUp({ email: e, password });
       setBusy(false);
       if (error) return setErr(error.message.includes("registered") ? "Un compte existe déjà avec cette adresse : connecte-toi." : "Le compte n'a pas pu être créé. Réessaie dans un instant.");
+      trackConversion("inscription");
       if (!data.session) { setInfo("Compte créé. Ouvre l'e-mail de confirmation, clique sur le lien, puis reviens te connecter ici."); setMode("connexion"); return; }
-      router.back();
+      done();
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: e, password });
       setBusy(false);
       if (error) return setErr(error.message.includes("confirm") ? "Confirme d'abord ton adresse avec le lien reçu par e-mail." : "E-mail ou mot de passe incorrect.");
-      router.back();
+      done();
     }
   }
 
