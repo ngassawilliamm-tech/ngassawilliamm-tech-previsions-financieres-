@@ -213,6 +213,7 @@ function Nav() {
         <Stack.Screen name="devenir-pro" options={{ title: "Devenir partenaire" }} />
         <Stack.Screen name="cookies" options={{ title: "Cookies" }} />
         <Stack.Screen name="confidentialite" options={{ title: "Confidentialité" }} />
+        <Stack.Screen name="inscrites" options={{ title: "Coiffeuses inscrites" }} />
         <Stack.Screen name="pro/boutique" options={{ title: "Ma boutique de mèches" }} />
         <Stack.Screen name="coiffeuse-afro/[ville]" options={({ route }) => ({ title: "Coiffeuse afro à " + (cityPage(String(route.params?.ville))?.city || "…") })} />
         <Stack.Screen name="coiffure/[style]" options={({ route }) => ({ title: stylePage(String(route.params?.style))?.h1 || "Coiffure afro" })} />

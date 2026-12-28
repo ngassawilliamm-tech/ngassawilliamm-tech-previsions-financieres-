@@ -37,7 +37,8 @@
     "/avis/[bookingId]",
     "/+not-found",
     "/_sitemap",
-    "/cookies"
+    "/cookies",
+    "/inscrites"
   ],
   "social": {
     "facebook": "https://www.facebook.com/profile.php?id=61596662368673"

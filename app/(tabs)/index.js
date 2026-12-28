@@ -22,6 +22,7 @@ import { useScreenWidth } from "../../lib/useScreenWidth";
 import { useMousePosition, useTilt } from "../../lib/mouse";
 import { SocialLinks } from "../../components/SocialLinks";
 import { openCookieChoice } from "../../components/CookieBanner";
+import { byNewest, isNewSalon, joinLabel } from "../../lib/newcomers";
 
 const CITY_KEY = "kitoko.ville";
 const USE_NATIVE = Platform.OS !== "web";
@@ -232,7 +233,7 @@ function Marquee({ t, reduce }) {
   );
 }
 
-function Counter({ value, label, icon, t, reduce, w = "48%" }) {
+function Counter({ value, label, icon, t, reduce, w = "48%", onPress, hint }) {
   const a = useRef(new Animated.Value(0)).current;
   const [shown, setShown] = useState(0);
 
@@ -246,11 +247,11 @@ function Counter({ value, label, icon, t, reduce, w = "48%" }) {
     return () => a.removeListener(id);
   }, [value, reduce]);
 
-  return (
+  const box = (
     <View
       style={{
-        width: w,
-        marginBottom: 10,
+        width: onPress ? "100%" : w,
+        marginBottom: onPress ? 0 : 10,
         padding: 14,
         borderRadius: R.md,
         backgroundColor: t.dark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.7)",
@@ -262,7 +263,20 @@ function Counter({ value, label, icon, t, reduce, w = "48%" }) {
       <Ionicons name={icon} size={18} color={t.gold} />
       <Text style={{ color: t.ink, fontSize: 30, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{shown}</Text>
       <Text style={{ color: t.muted, fontSize: 11, letterSpacing: 0.8, textTransform: "uppercase", fontWeight: "700" }}>{label}</Text>
+      {hint ? <Text style={{ color: t.accent, fontSize: 12, fontWeight: "800", marginTop: 2 }}>{hint} →</Text> : null}
     </View>
+  );
+  if (!onPress) return box;
+  // Chiffre cliquable : ouvre la liste détaillée
+  return (
+    <Pressable
+      onPress={onPress}
+      role="link"
+      accessibilityLabel={`${value} ${label} : voir la liste`}
+      style={({ pressed, hovered }) => ({ width: w, marginBottom: 10, borderRadius: R.md, opacity: pressed ? 0.85 : 1, transform: [{ translateY: hovered ? -2 : 0 }], transitionDuration: "150ms" })}
+    >
+      {box}
+    </Pressable>
   );
 }
 
@@ -662,8 +676,8 @@ function Steps({ t, reduce }) {
   );
 }
 
-function SalonCard({ p, rating, t }) {
-  const isNew = !rating || !Number(rating.n_reviews);
+function SalonCard({ p, rating, t, showJoin }) {
+  const isNew = isNewSalon(p);
   return (
     <PressScale
       onPress={() => router.push(`/salon/${p.id}`)}
@@ -685,7 +699,7 @@ function SalonCard({ p, rating, t }) {
         ) : <View />}
         {isNew ? (
           <View style={{ alignSelf: "flex-start", backgroundColor: t.surface, paddingHorizontal: 8, paddingVertical: 4, borderRadius: R.pill }}>
-            <Text style={{ color: t.accent, fontSize: 11, fontWeight: "800" }}>Nouveau</Text>
+            <Text style={{ color: t.accent, fontSize: 11, fontWeight: "800" }}>Nouvelle</Text>
           </View>
         ) : null}
       </LinearGradient>
@@ -701,6 +715,7 @@ function SalonCard({ p, rating, t }) {
           </Row>
         </View>
         <Rating rating={rating} />
+        {showJoin && joinLabel(p) ? <Text style={{ color: t.accent, fontSize: 12, fontWeight: "700" }}>{joinLabel(p)}</Text> : null}
         <Row>
           {(p.styles || []).slice(0, 2).map((x) => <Chip key={x} label={x} tone="plain" />)}
         </Row>
@@ -1082,6 +1097,8 @@ export default function Home() {
   const scrollY = useRef(new Animated.Value(0)).current;
 
   const [salons, setSalons] = useState([]);
+  // Rubrique « Nouvelles » : inscrites depuis moins de 30 jours, la plus récente d'abord
+  const newcomers = useMemo(() => salons.filter((p) => isNewSalon(p)).sort(byNewest), [salons]);
   const [ratings, setRatings] = useState({});
   const [suppliers, setSuppliers] = useState([]);
   const [loaded, setLoaded] = useState(false);
@@ -1106,7 +1123,7 @@ export default function Home() {
   const load = useCallback(async () => {
     try {
       const [s, r, f] = await Promise.all([
-        supabase.from("salons").select("id,name,city,area,styles,verified,owner_id"),
+        supabase.from("salons").select("id,name,city,area,styles,verified,owner_id,mode,created_at"),
         supabase.from("salon_ratings").select("*"),
         supabase.from("suppliers").select("id,name,city,zones,delay,payments,products(id,color,price,in_stock)")
       ]);
@@ -1282,7 +1299,8 @@ export default function Home() {
           ) : null}
 
           <View style={[desktop && W, { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginTop: 22, paddingHorizontal: 20 }]}>
-            <Counter value={salons.length} label="salons et coiffeuses" w={desktop ? "23.5%" : "48%"} icon="cut-outline" t={t} reduce={reduce} />
+            <Counter value={salons.length} label="salons et coiffeuses" w={desktop ? "23.5%" : "48%"} icon="cut-outline" t={t} reduce={reduce}
+              onPress={() => router.push("/inscrites")} hint={newcomers.length ? `${newcomers.length} nouvelle${newcomers.length > 1 ? "s" : ""} · voir la liste` : "Voir la liste"} />
             <Counter value={CITIES.length} label="villes disponibles" w={desktop ? "23.5%" : "48%"} icon="map-outline" t={t} reduce={reduce} />
             <Counter value={suppliers.length} label="boutiques de mèches" w={desktop ? "23.5%" : "48%"} icon="bag-handle-outline" t={t} reduce={reduce} />
             <Counter value={nAvis} label="avis de clientes" w={desktop ? "23.5%" : "48%"} icon="star-outline" t={t} reduce={reduce} />
@@ -1340,6 +1358,25 @@ export default function Home() {
             </Row>
           </Rise>
         )}
+
+        {/* ───── Nouvelles inscrites ───── */}
+        {loaded && newcomers.length ? (
+          <>
+            <SectionHead t={t} kicker="Elles viennent d'arriver" title={`Nouvelles coiffeuses (${newcomers.length})`} onAll={() => router.push("/inscrites")} />
+            <FlatList
+              horizontal
+              data={newcomers.slice(0, 12)}
+              keyExtractor={(p) => "new-" + p.id}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
+              renderItem={({ item: p, index }) => (
+                <Rise delay={index * 70} reduce={reduce}>
+                  <SalonCard p={p} rating={ratings[p.id]} t={t} showJoin />
+                </Rise>
+              )}
+            />
+          </>
+        ) : null}
 
         {/* ───── Styles ───── */}
         <SectionHead t={t} kicker="Inspiration" title="Explorer par style" onAll={() => router.push({ pathname: "/coiffeuses", params: { ville: city || "" } })} />
